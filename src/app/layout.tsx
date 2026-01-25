@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sarabun } from "next/font/google";
 import "./globals.css";
+import { StoreHydration } from "@/components/providers/store-hydration";
 
 const sarabun = Sarabun({
   variable: "--font-sarabun",
@@ -21,6 +22,7 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body className={`${sarabun.variable} font-sans antialiased`}>
+        <StoreHydration />
         {children}
       </body>
     </html>

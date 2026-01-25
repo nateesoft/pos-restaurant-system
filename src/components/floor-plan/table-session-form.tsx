@@ -10,7 +10,8 @@ import { useOrderStore } from '@/stores/order-store';
 import { useFloorPlanStore } from '@/stores/floor-plan-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { Gender, Nationality, OrderType, Table } from '@/types';
-import { Users, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Users, ArrowLeft, ArrowRight, Utensils, Package, Truck, UserCircle, Globe, Minus, Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface TableSessionFormProps {
   table: Table;
@@ -18,21 +19,21 @@ interface TableSessionFormProps {
 }
 
 const genderOptions = [
-  { value: 'male', label: 'ชาย' },
-  { value: 'female', label: 'หญิง' },
-  { value: 'mixed', label: 'ผสม' },
+  { value: 'male', label: 'ชาย', icon: '👨' },
+  { value: 'female', label: 'หญิง', icon: '👩' },
+  { value: 'mixed', label: 'ผสม', icon: '👥' },
 ];
 
 const nationalityOptions = [
-  { value: 'thai', label: 'ไทย' },
-  { value: 'foreign', label: 'ต่างชาติ' },
-  { value: 'mixed', label: 'ผสม' },
+  { value: 'thai', label: 'ไทย', icon: '🇹🇭' },
+  { value: 'foreign', label: 'ต่างชาติ', icon: '🌍' },
+  { value: 'mixed', label: 'ผสม', icon: '🌐' },
 ];
 
 const orderTypeOptions = [
-  { value: 'dine_in', label: 'ทานในร้าน (Dine In)' },
-  { value: 'takeaway', label: 'รับกลับบ้าน (Take Away)' },
-  { value: 'delivery', label: 'เดลิเวอรี่ (Delivery)' },
+  { value: 'dine_in', label: 'ทานในร้าน', sublabel: 'Dine In', icon: Utensils },
+  { value: 'takeaway', label: 'รับกลับบ้าน', sublabel: 'Take Away', icon: Package },
+  { value: 'delivery', label: 'เดลิเวอรี่', sublabel: 'Delivery', icon: Truck },
 ];
 
 export function TableSessionForm({ table, onBack }: TableSessionFormProps) {
@@ -75,103 +76,233 @@ export function TableSessionForm({ table, onBack }: TableSessionFormProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg" variant="elevated">
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onBack}>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
+      {/* Background decorative elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-200/40 to-purple-200/40 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-blue-200/40 to-cyan-200/40 rounded-full blur-3xl" />
+      </div>
+
+      <Card className="w-full max-w-lg relative animate-fade-in-up shadow-xl border-0 bg-white/80 backdrop-blur-sm" variant="elevated">
+        {/* Gradient header accent */}
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-t-xl" />
+
+        <CardHeader className="pt-8 pb-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onBack}
+              className="rounded-full hover:bg-gray-100 transition-all duration-200"
+            >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">
-                โต๊ะ {table.number}
-              </h2>
-              <p className="text-sm text-gray-500">
-                กรอกรายละเอียดเพื่อเปิดโต๊ะ
-              </p>
+            <div className="flex-1">
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                  <span className="text-2xl font-bold text-white">{table.number}</span>
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
+                    โต๊ะ {table.number}
+                  </h2>
+                  <p className="text-sm text-gray-500 flex items-center gap-1">
+                    <Users className="h-3.5 w-3.5" />
+                    รองรับ {table.seats} ที่นั่ง
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </CardHeader>
 
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 px-6">
             {/* Customer Count */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-2xl p-5 border border-gray-100">
+              <label className="block text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <UserCircle className="h-4 w-4 text-indigo-500" />
                 จำนวนลูกค้า
               </label>
-              <div className="flex items-center gap-3">
-                <Button
+              <div className="flex items-center justify-center gap-4">
+                <button
                   type="button"
-                  variant="outline"
-                  size="icon"
                   onClick={() => setCustomerCount(Math.max(1, customerCount - 1))}
                   disabled={customerCount <= 1}
+                  className={cn(
+                    "w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-200 font-bold text-xl",
+                    customerCount <= 1
+                      ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-white border-2 border-gray-200 text-gray-700 hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md active:scale-95"
+                  )}
                 >
-                  -
-                </Button>
-                <div className="flex items-center gap-2 px-6 py-2 bg-gray-100 rounded-lg">
-                  <Users className="h-5 w-5 text-gray-600" />
-                  <span className="text-2xl font-bold text-gray-900 min-w-[40px] text-center">
-                    {customerCount}
-                  </span>
+                  <Minus className="h-5 w-5" />
+                </button>
+                <div className="flex flex-col items-center justify-center w-28 h-20 bg-white rounded-2xl shadow-inner border border-gray-100">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-indigo-500" />
+                    <span className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                      {customerCount}
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-400">คน</span>
                 </div>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="icon"
                   onClick={() => setCustomerCount(Math.min(table.seats * 2, customerCount + 1))}
                   disabled={customerCount >= table.seats * 2}
+                  className={cn(
+                    "w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-200 font-bold text-xl",
+                    customerCount >= table.seats * 2
+                      ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-white border-2 border-gray-200 text-gray-700 hover:border-indigo-400 hover:text-indigo-600 hover:shadow-md active:scale-95"
+                  )}
                 >
-                  +
-                </Button>
+                  <Plus className="h-5 w-5" />
+                </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                ที่นั่งสูงสุด: {table.seats} ที่
-              </p>
             </div>
 
-            {/* Gender */}
-            <Select
-              label="เพศของลูกค้า"
-              options={genderOptions}
-              value={gender}
-              onChange={(e) => setGender(e.target.value as Gender)}
-            />
+            {/* Order Type - Visual Cards */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                <Utensils className="h-4 w-4 text-indigo-500" />
+                ประเภทออเดอร์
+              </label>
+              <div className="grid grid-cols-3 gap-3">
+                {orderTypeOptions.map((option) => {
+                  const Icon = option.icon;
+                  const isSelected = orderType === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setOrderType(option.value as OrderType)}
+                      className={cn(
+                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all duration-200",
+                        isSelected
+                          ? "border-indigo-500 bg-gradient-to-br from-indigo-50 to-purple-50 shadow-md"
+                          : "border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50"
+                      )}
+                    >
+                      <div className={cn(
+                        "w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-200",
+                        isSelected
+                          ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg"
+                          : "bg-gray-100 text-gray-500"
+                      )}>
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <div className="text-center">
+                        <p className={cn(
+                          "text-sm font-semibold",
+                          isSelected ? "text-indigo-700" : "text-gray-700"
+                        )}>
+                          {option.label}
+                        </p>
+                        <p className="text-[10px] text-gray-400">{option.sublabel}</p>
+                      </div>
+                      {isSelected && (
+                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-            {/* Nationality */}
-            <Select
-              label="สัญชาติ"
-              options={nationalityOptions}
-              value={nationality}
-              onChange={(e) => setNationality(e.target.value as Nationality)}
-            />
+            {/* Gender & Nationality Row */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* Gender */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                  <UserCircle className="h-4 w-4 text-indigo-500" />
+                  เพศลูกค้า
+                </label>
+                <div className="space-y-2">
+                  {genderOptions.map((option) => {
+                    const isSelected = gender === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setGender(option.value as Gender)}
+                        className={cn(
+                          "w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-left",
+                          isSelected
+                            ? "border-indigo-500 bg-indigo-50"
+                            : "border-gray-200 bg-white hover:border-indigo-300"
+                        )}
+                      >
+                        <span className="text-lg">{option.icon}</span>
+                        <span className={cn(
+                          "text-sm font-medium",
+                          isSelected ? "text-indigo-700" : "text-gray-700"
+                        )}>
+                          {option.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            {/* Order Type */}
-            <Select
-              label="ประเภทออเดอร์"
-              options={orderTypeOptions}
-              value={orderType}
-              onChange={(e) => setOrderType(e.target.value as OrderType)}
-            />
+              {/* Nationality */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-indigo-500" />
+                  สัญชาติ
+                </label>
+                <div className="space-y-2">
+                  {nationalityOptions.map((option) => {
+                    const isSelected = nationality === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setNationality(option.value as Nationality)}
+                        className={cn(
+                          "w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-left",
+                          isSelected
+                            ? "border-indigo-500 bg-indigo-50"
+                            : "border-gray-200 bg-white hover:border-indigo-300"
+                        )}
+                      >
+                        <span className="text-lg">{option.icon}</span>
+                        <span className={cn(
+                          "text-sm font-medium",
+                          isSelected ? "text-indigo-700" : "text-gray-700"
+                        )}>
+                          {option.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </CardContent>
 
-          <CardFooter className="flex gap-3">
+          <CardFooter className="flex gap-3 p-6 pt-4">
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 h-12 rounded-xl border-2 hover:bg-gray-50 transition-all duration-200"
               onClick={onBack}
             >
               ยกเลิก
             </Button>
             <Button
               type="submit"
-              className="flex-1"
+              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-200 transition-all duration-200 hover:shadow-xl"
               isLoading={isSubmitting}
             >
-              เปิดโต๊ะ
-              <ArrowRight className="h-4 w-4 ml-2" />
+              <span className="font-semibold">เปิดโต๊ะ</span>
+              <ArrowRight className="h-5 w-5 ml-2" />
             </Button>
           </CardFooter>
         </form>

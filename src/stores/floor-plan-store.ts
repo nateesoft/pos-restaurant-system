@@ -33,7 +33,7 @@ const mockZones: Zone[] = [
 const mockTables: Table[] = [
   // Zone 1 - Floor 1
   { id: 't1', number: 'A1', zoneId: 'zone-1', seats: 4, status: 'available', positionX: 50, positionY: 50, width: 80, height: 80, shape: 'square' },
-  { id: 't2', number: 'A2', zoneId: 'zone-1', seats: 4, status: 'occupied', positionX: 150, positionY: 50, width: 80, height: 80, shape: 'square', currentOrderId: 'ord-1', lastOrderTime: new Date() },
+  { id: 't2', number: 'A2', zoneId: 'zone-1', seats: 4, status: 'occupied', positionX: 150, positionY: 50, width: 80, height: 80, shape: 'square', currentOrderId: 'ord-1' },
   { id: 't3', number: 'A3', zoneId: 'zone-1', seats: 6, status: 'available', positionX: 250, positionY: 50, width: 120, height: 80, shape: 'rectangle' },
   { id: 't4', number: 'A4', zoneId: 'zone-1', seats: 2, status: 'reserved', positionX: 50, positionY: 150, width: 60, height: 60, shape: 'circle' },
   { id: 't5', number: 'A5', zoneId: 'zone-1', seats: 4, status: 'billing', positionX: 150, positionY: 150, width: 80, height: 80, shape: 'square', currentOrderId: 'ord-2' },
@@ -41,7 +41,7 @@ const mockTables: Table[] = [
 
   // Zone 2 - Floor 2
   { id: 't7', number: 'B1', zoneId: 'zone-2', seats: 4, status: 'available', positionX: 50, positionY: 50, width: 80, height: 80, shape: 'square' },
-  { id: 't8', number: 'B2', zoneId: 'zone-2', seats: 4, status: 'occupied', positionX: 150, positionY: 50, width: 80, height: 80, shape: 'square', currentOrderId: 'ord-3', lastOrderTime: new Date(Date.now() - 1800000) },
+  { id: 't8', number: 'B2', zoneId: 'zone-2', seats: 4, status: 'occupied', positionX: 150, positionY: 50, width: 80, height: 80, shape: 'square', currentOrderId: 'ord-3' },
   { id: 't9', number: 'B3', zoneId: 'zone-2', seats: 6, status: 'available', positionX: 250, positionY: 50, width: 120, height: 80, shape: 'rectangle' },
   { id: 't10', number: 'B4', zoneId: 'zone-2', seats: 4, status: 'cleaning', positionX: 50, positionY: 150, width: 80, height: 80, shape: 'square' },
 

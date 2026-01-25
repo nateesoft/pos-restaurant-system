@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMenuStore } from '@/stores/menu-store';
 import { useOrderStore } from '@/stores/order-store';
@@ -13,7 +13,7 @@ import { CartSidebar } from '@/components/order/cart-sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MenuItem, OrderItemOption } from '@/types';
-import { ArrowLeft, Search, X } from 'lucide-react';
+import { ArrowLeft, Search, X, Utensils, Clock, Users, Sparkles } from 'lucide-react';
 
 interface MenuViewProps {
   tableId: string;
@@ -37,20 +37,43 @@ export function MenuView({ tableId }: MenuViewProps) {
 
   const {
     cart,
+    currentSession,
     addToCart,
     updateCartItemQuantity,
     updateCartItemInstructions,
     removeFromCart,
     createOrder,
     confirmOrder,
+    startSession,
     getCartTotal,
   } = useOrderStore();
 
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentTime, setCurrentTime] = useState<string>('');
 
   const table = getTableById(tableId);
   const activePromotions = getActivePromotions();
+
+  // Start session when component mounts if no active session for this table
+  useEffect(() => {
+    if (!currentSession || currentSession.tableId !== tableId) {
+      startSession({
+        tableId,
+        guestCount: table?.capacity || 1,
+      });
+    }
+  }, [tableId, currentSession, startSession, table?.capacity]);
+
+  // Update time on client side only to avoid hydration mismatch
+  useEffect(() => {
+    const updateTime = () => {
+      setCurrentTime(new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000); // Update every minute
+    return () => clearInterval(interval);
+  }, []);
 
   // Get items for selected category
   const displayItems = useMemo(() => {
@@ -110,40 +133,67 @@ export function MenuView({ tableId }: MenuViewProps) {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Header */}
-      <header className="bg-white border-b px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={handleBack}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <h1 className="text-lg font-bold text-gray-900">
-              สั่งอาหาร - โต๊ะ {table?.number || tableId}
-            </h1>
-            <p className="text-sm text-gray-500">เลือกเมนูที่ต้องการ</p>
-          </div>
-        </div>
+      <header className="glass border-b border-white/20 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handleBack}
+              className="p-2 rounded-xl hover:bg-white/50 transition-all"
+            >
+              <ArrowLeft className="h-5 w-5 text-gray-600" />
+            </button>
 
-        {/* Search */}
-        <div className="flex items-center gap-2 w-80">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              type="text"
-              placeholder="ค้นหาเมนู..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-              >
-                <X className="h-4 w-4 text-gray-400" />
-              </button>
-            )}
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl gradient-bg shadow-lg shadow-indigo-500/20">
+                <Utensils className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                  สั่งอาหาร
+                  <span className="px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-semibold">
+                    โต๊ะ {table?.number || tableId}
+                  </span>
+                </h1>
+                <p className="text-sm text-gray-500 flex items-center gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  เลือกเมนูที่ต้องการ
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Search */}
+          <div className="flex items-center gap-4">
+            <div className="relative w-80">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 p-1 rounded-lg bg-indigo-100">
+                <Search className="h-4 w-4 text-indigo-600" />
+              </div>
+              <input
+                type="text"
+                placeholder="ค้นหาเมนู..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-11 pl-14 pr-10 rounded-xl bg-white/70 border border-gray-200 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-300 transition-all shadow-sm"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-200 transition-colors"
+                >
+                  <X className="h-4 w-4 text-gray-400" />
+                </button>
+              )}
+            </div>
+
+            {/* Time Display */}
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/50 border border-gray-200">
+              <Clock className="h-4 w-4 text-indigo-500" />
+              <span className="text-sm font-medium text-gray-700">
+                {currentTime || '--:--'}
+              </span>
+            </div>
           </div>
         </div>
       </header>
@@ -158,29 +208,41 @@ export function MenuView({ tableId }: MenuViewProps) {
         />
 
         {/* Menu Items Grid */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-6">
           {searchQuery && (
-            <div className="mb-4">
-              <p className="text-sm text-gray-500">
-                ผลการค้นหา "{searchQuery}" ({displayItems.length} รายการ)
-              </p>
+            <div className="mb-4 animate-fade-in">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-100">
+                <Search className="h-4 w-4 text-indigo-500" />
+                <p className="text-sm text-indigo-700">
+                  ผลการค้นหา "<span className="font-semibold">{searchQuery}</span>" ({displayItems.length} รายการ)
+                </p>
+              </div>
             </div>
           )}
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {displayItems.map((item) => (
-              <MenuItemCard
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {displayItems.map((item, index) => (
+              <div
                 key={item.id}
-                item={item}
-                promotion={getItemPromotion(item.id)}
-                onClick={() => handleItemClick(item)}
-              />
+                className="animate-fade-in"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <MenuItemCard
+                  item={item}
+                  promotion={getItemPromotion(item.id)}
+                  onClick={() => handleItemClick(item)}
+                />
+              </div>
             ))}
           </div>
 
           {displayItems.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
-              <p>ไม่พบเมนูในหมวดหมู่นี้</p>
+            <div className="flex flex-col items-center justify-center py-20 text-gray-400 animate-fade-in">
+              <div className="p-4 rounded-2xl bg-gray-100 mb-4">
+                <Utensils className="h-12 w-12 text-gray-300" />
+              </div>
+              <p className="font-medium text-gray-500">ไม่พบเมนูในหมวดหมู่นี้</p>
+              <p className="text-sm">ลองเลือกหมวดหมู่อื่น หรือค้นหาเมนู</p>
             </div>
           )}
         </div>
